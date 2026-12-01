@@ -7,7 +7,7 @@
 **Неофициальная реплика инженерного калькулятора Brauberg SC-880** с живым
 интерфейсом, историей вычислений и всеми режимами оригинала. Windows-версия
 написана на WinForms/WPF, Linux-версия — нативный порт на .NET 8 и Avalonia
-(без Wine), с теми же вычислениями и оформлением.
+(без Wine), с теми же вычислениями, оформлением и объёмным 3D-корпусом.
 
 [![Скачать](https://img.shields.io/badge/Скачать-releases-2ea44f?style=for-the-badge)](https://github.com/mirip666/brauberg-sc880/releases/latest)
 ![Windows](https://img.shields.io/badge/Windows-7%2F8%2F10%2F11-0078D6)
@@ -18,11 +18,12 @@
 [![linux](https://github.com/mirip666/brauberg-sc880/actions/workflows/linux.yml/badge.svg)](https://github.com/mirip666/brauberg-sc880/actions/workflows/linux.yml)
 
 <p align="center">
-  <a href="docs/screenshot.png"><img src="docs/screenshot.png" width="220" alt="Плоский вид калькулятора"></a>
-  <a href="docs/screenshot-3d.png"><img src="docs/screenshot-3d.png" width="300" alt="3D-вид калькулятора"></a>
-  <a href="docs/screenshot-linux.png"><img src="docs/screenshot-linux.png" width="210" alt="Linux-версия калькулятора"></a>
+  <a href="docs/screenshot.png"><img src="docs/screenshot.png" width="200" alt="Плоский вид калькулятора"></a>
+  <a href="docs/screenshot-3d.png"><img src="docs/screenshot-3d.png" width="260" alt="3D-вид в Windows"></a>
+  <a href="docs/screenshot-3d-linux.png"><img src="docs/screenshot-3d-linux.png" width="260" alt="3D-вид в Linux"></a>
+  <a href="docs/screenshot-linux.png"><img src="docs/screenshot-linux.png" width="190" alt="Плоский вид в Linux"></a>
 </p>
-<p align="center"><em>Плоский интерфейс, объёмный корпус (3D — Windows) и Linux-версия на Avalonia</em></p>
+<p align="center"><em>Плоский интерфейс, 3D-вид в Windows и Linux, и Linux-версия на Avalonia</em></p>
 
 > Проект не связан с Brauberg. Название и логотип используются только для описания
 > реплики устройства; права на товарные знаки принадлежат их владельцам.
@@ -33,20 +34,22 @@
 
 Готовый файл: **[BraubergSC880.exe](https://github.com/mirip666/brauberg-sc880/releases/latest)**.
 Установка не требуется: это один portable-exe. Нужен только .NET Framework 4.x,
-который уже входит в Windows 10 и 11. 3D-вид доступен в Windows-версии (`F4`).
+который уже входит в Windows 10 и 11. 3D-вид открывается кнопкой **3D** в шапке
+или клавишей `F4`.
 
 ### Linux
 
-Нативная версия для x86_64, без Wine и без установленного .NET. Выберите формат
-под свою систему:
+Нативная версия для x86_64, без Wine и без установленного .NET. Плоский и
+3D-интерфейс работают на обычных драйверах, без OpenGL-ускорения. Выберите
+формат под свою систему:
 
 | Система | Файл | Установка |
 | --- | --- | --- |
-| Debian, Ubuntu, Mint | `brauberg-sc880_1.1.0_amd64.deb` | `sudo apt install ./brauberg-sc880_1.1.0_amd64.deb` |
-| Fedora, RHEL, openSUSE | `brauberg-sc880-1.1.0-1.x86_64.rpm` | `sudo dnf install ./brauberg-sc880-1.1.0-1.x86_64.rpm` |
-| Arch, Manjaro, EndeavourOS | `brauberg-sc880-1.1.0-1-x86_64.pkg.tar.zst` | `sudo pacman -U ./brauberg-sc880-1.1.0-1-x86_64.pkg.tar.zst` |
-| Любой дистрибутив | `brauberg-sc880-1.1.0-x86_64.AppImage` | `chmod +x`, затем запустить |
-| Любой дистрибутив | `brauberg-sc880-1.1.0-linux-x64.tar.gz` | распаковать и запустить `./brauberg-sc880` |
+| Debian, Ubuntu, Mint | `brauberg-sc880_1.2.0_amd64.deb` | `sudo apt install ./brauberg-sc880_1.2.0_amd64.deb` |
+| Fedora, RHEL, openSUSE | `brauberg-sc880-1.2.0-1.x86_64.rpm` | `sudo dnf install ./brauberg-sc880-1.2.0-1.x86_64.rpm` |
+| Arch, Manjaro, EndeavourOS | `brauberg-sc880-1.2.0-1-x86_64.pkg.tar.zst` | `sudo pacman -U ./brauberg-sc880-1.2.0-1-x86_64.pkg.tar.zst` |
+| Любой дистрибутив | `brauberg-sc880-1.2.0-x86_64.AppImage` | `chmod +x`, затем запустить |
+| Любой дистрибутив | `brauberg-sc880-1.2.0-linux-x64.tar.gz` | распаковать и запустить `./brauberg-sc880` |
 
 После установки приложение появляется в меню как **BRAUBERG SC-880**.
 Пакеты также лежат в артефактах сборки `linux` на GitHub Actions.
@@ -76,26 +79,27 @@
 - **TABLE** — таблицы значений.
 - **VERIF** — проверка выражений и сравнений.
 
-### 3D-вид (Windows)
+### 3D-вид (Windows и Linux)
 
-- Настоящая 3D-модель корпуса с клавиатурой и D-pad на WPF.
+- Настоящая 3D-модель корпуса с клавиатурой и D-pad в обеих версиях.
 - Свободное вращение мышью со всех сторон, масштабирование колесом.
-- Прозрачное окно: рабочий стол виден вокруг корпуса.
 - ЖК-экран обновляется в реальном времени.
-- Клавиши и D-pad на 3D-модели кликабельны.
-- Кнопки **2D**, **Сброс** и **×** находятся на самом корпусе под экраном
-  и вращаются вместе с калькулятором.
-- Открытие: кнопка **3D** в шапке или `F4`. Возврат: **2D** или `F4`.
-- Запуск сразу в 3D: `BraubergSC880.exe --3d` (также `/3d` или `-3d`).
-- Справка `F1` открывается поверх 3D-окна, после закрытия управление возвращается.
+- Клавиши, D-pad и кнопки **2D**, **Сброс**, **×** на корпусе кликабельны.
+- Windows: WPF `Viewport3D`; Linux: собственный программный рендерер Avalonia,
+  поэтому 3D работает и без аппаратного OpenGL.
+- Открытие: кнопка **3D** в шапке или `F4`. Возврат: **2D**, `F4` или `Esc`.
+- Запуск сразу в 3D в Windows: `BraubergSC880.exe --3d` (также `/3d` или `-3d`).
+- Справка `F1` и диалоги открываются поверх 3D-окна, после закрытия управление
+  возвращается к корпусу.
 
 <p align="center">
   <a href="docs/screenshot-3d-back.png"><img src="docs/screenshot-3d-back.png" width="340" alt="Обратная сторона 3D-корпуса"></a>
 </p>
-<p align="center"><em>Обратная сторона корпуса: батарейный отсек и шильдик</em></p>
+<p align="center"><em>Обратная сторона корпуса в Windows-версии: батарейный отсек и шильдик</em></p>
 
-> В Linux-порте пока реализован плоский интерфейс; 3D-вид запланирован
-> отдельным этапом. Все вычисления, режимы и диалоги уже доступны.
+> Начиная с версии 1.2.0 3D-вид доступен и в Linux-порте: корпус, вращение,
+> масштабирование и кликабельные клавиши. Рендеринг программный, поэтому 3D
+> не зависит от OpenGL и работает на любых драйверах.
 
 ### Интерфейс и удобство
 
@@ -120,7 +124,7 @@
 | `F1` | Справка |
 | `F2` | Выбор режима |
 | `F3` | Настройки |
-| `F4` | Переключение 2D / 3D (Windows) |
+| `F4` | Переключение 2D / 3D |
 | `p` | Число π |
 | `i` | Мнимая единица |
 | `a–f`, `x`, `y`, `m` | Переменные и ячейки памяти |
@@ -129,6 +133,7 @@
 
 - Windows: C# 5, WinForms, GDI+, WPF `Viewport3D`, .NET Framework 4.x.
 - Linux: .NET 8, Avalonia 11, Skia, самодостаточная публикация `linux-x64`.
+- 3D в Linux: собственный программный растеризатор с текстурами и z-буфером.
 - Общее вычислительное ядро (`src/`) используется обеими версиями.
 - GitHub Actions: Windows-сборка и 47 тестов, Linux-пакеты (deb, rpm, Arch,
   AppImage, tar.gz).
@@ -158,7 +163,7 @@ dotnet publish cross/Sc880.Desktop/Sc880.Desktop.csproj \
 Пакеты собираются скриптами (нужны `dpkg-deb`, `rpmbuild` и `curl`):
 
 ```bash
-export VERSION=1.1.0
+export VERSION=1.2.0
 export PUBLISH=cross/publish/linux-x64
 export OUT=dist/linux
 

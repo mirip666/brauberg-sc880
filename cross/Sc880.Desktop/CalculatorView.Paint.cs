@@ -11,14 +11,31 @@ namespace SC880.Desktop
             base.Render(ctx);
             ctx.FillRectangle(Gfx.Solid(Palette.FormBack), new Rect(Bounds.Size));
 
-            DrawBody(ctx);
-            DrawHeader(ctx);
+            DrawBody(ctx, true);
+            DrawHeader(ctx, true);
             DrawLcd(ctx);
             DrawTopLabels(ctx);
             DrawKeyLabels(ctx);
             DrawPad(ctx);
             DrawKeyBodies(ctx);
         }
+
+        internal void RenderFace(DrawingContext g, bool forThreeD)
+        {
+            using (g.PushTransform(new Matrix(1, 0, 0, 1, -10, -10)))
+            {
+                DrawBody(g, false);
+                DrawHeader(g, !forThreeD);
+                DrawLcd(g);
+                DrawTopLabels(g);
+                DrawKeyLabels(g);
+                DrawPad(g);
+                DrawKeyBodies(g);
+                if (forThreeD) DrawThreeDControls(g);
+            }
+        }
+
+        internal static readonly Rect ThreeDButtonRect = new Rect(262, 22, 46, 26);
 
         private double S(double value)
         {
@@ -30,13 +47,52 @@ namespace SC880.Desktop
             return new Rect(S(r.X), S(r.Y), S(r.Width), S(r.Height));
         }
 
-        private void DrawBody(DrawingContext g)
+        private void DrawThreeDControls(DrawingContext g)
+        {
+            DrawBodyControl(g, new Rect(126, 212, 72, 32), "2D", KeyKind.Function, 11.5);
+            DrawBodyControl(g, new Rect(206, 212, 64, 32), "\u0421\u0431\u0440\u043e\u0441", KeyKind.Soft, 9.2);
+            DrawBodyControl(g, new Rect(278, 212, 56, 32), "\u00d7", KeyKind.Red, 13.5);
+        }
+
+        private void DrawBodyControl(DrawingContext g, Rect r, string label, KeyKind kind, double size)
+        {
+            Color top, bottom, line, text;
+            if (kind == KeyKind.Red)
+            {
+                top = Palette.KeyRedTop; bottom = Palette.KeyRedBottom; line = Palette.KeyRedLine;
+                text = Colors.White;
+            }
+            else if (kind == KeyKind.Function)
+            {
+                top = Palette.KeyDarkTop; bottom = Palette.KeyDarkBottom; line = Palette.KeyDarkLine;
+                text = Colors.White;
+            }
+            else
+            {
+                top = Palette.KeySoftTop; bottom = Palette.KeySoftBottom; line = Palette.KeySoftLine;
+                text = Palette.Ink;
+            }
+            Gfx.FillRound(g, new Rect(r.X, r.Y + 1.6, r.Width, r.Height), 7,
+                Gfx.Solid(Color.FromArgb(36, 20, 20, 18)));
+            Gfx.FillRound(g, r, 7, Gfx.VGradient(top, bottom));
+            Gfx.DrawRound(g, r, 7, Gfx.Pen(line, 1));
+            Rect hi = new Rect(r.X + 2.5, r.Y + 2, r.Width - 5, r.Height - 6);
+            g.DrawGeometry(null, Gfx.Pen(Color.FromArgb(kind == KeyKind.Soft ? (byte)80 : (byte)50, 255, 255, 255), 0.9),
+                Gfx.RoundRectGeometry(hi, 4.5));
+            Gfx.TextCenter(g, label, Fonts.UiBold, size, text,
+                new Rect(r.X + 1, r.Y + 1, r.Width - 2, r.Height - 2));
+        }
+
+        private void DrawBody(DrawingContext g, bool withShadow)
         {
             Rect body = new Rect(S(10), S(10), S(460), S(860));
-            for (int i = 5; i >= 1; i--)
+            if (withShadow)
             {
-                Rect sh = new Rect(body.X + S(1), body.Y + S(2 + i), body.Width, body.Height);
-                Gfx.FillRound(g, sh, S(38), Gfx.Solid(Color.FromArgb((byte)(5 + i), 30, 30, 28)));
+                for (int i = 5; i >= 1; i--)
+                {
+                    Rect sh = new Rect(body.X + S(1), body.Y + S(2 + i), body.Width, body.Height);
+                    Gfx.FillRound(g, sh, S(38), Gfx.Solid(Color.FromArgb((byte)(5 + i), 30, 30, 28)));
+                }
             }
             Gfx.FillRound(g, body, S(38), Gfx.VGradient(Palette.BodyTop, Palette.BodyBottom));
             Gfx.DrawRound(g, body, S(38), Gfx.Pen(Palette.BodyLine, Math.Max(1, S(1.1))));
@@ -49,7 +105,7 @@ namespace SC880.Desktop
                 Gfx.RoundRectGeometry(lower, S(34)));
         }
 
-        private void DrawHeader(DrawingContext g)
+        private void DrawHeader(DrawingContext g, bool showThreeD)
         {
             Rect mark = new Rect(S(46), S(25), S(32), S(32));
             Gfx.FillRound(g, mark, S(1.2), Gfx.Solid(Palette.Logo));
@@ -73,6 +129,18 @@ namespace SC880.Desktop
                 new Rect(regX, regY - S(0.3), regSize, regSize));
             Gfx.TextRight(g, "SC-880", Fonts.UiBold, 20.5, Palette.Ink,
                 new Rect(S(316), S(27), S(120), S(30)));
+
+            if (showThreeD)
+            {
+                Rect r = new Rect(S(ThreeDButtonRect.X), S(ThreeDButtonRect.Y),
+                    S(ThreeDButtonRect.Width), S(ThreeDButtonRect.Height));
+                Gfx.FillRound(g, new Rect(r.X, r.Y + S(1.4), r.Width, r.Height), S(8),
+                    Gfx.Solid(Color.FromArgb(36, 20, 20, 18)));
+                Gfx.FillRound(g, r, S(8), Gfx.VGradient(Palette.KeyWhiteTop, Palette.KeyWhiteBottom));
+                Gfx.DrawRound(g, r, S(8), Gfx.Pen(Palette.KeyWhiteLine, Math.Max(1, S(1))));
+                Gfx.TextCenter(g, "3D", Fonts.UiBold, 10.5, Palette.Ink,
+                    new Rect(r.X, r.Y + S(0.5), r.Width, r.Height));
+            }
         }
 
         private void DrawLcd(DrawingContext g)

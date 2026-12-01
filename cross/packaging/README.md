@@ -6,7 +6,7 @@
 dotnet publish cross/Sc880.Desktop/Sc880.Desktop.csproj \
   -c Release -r linux-x64 --self-contained true -o cross/publish/linux-x64
 
-export VERSION=1.1.0
+export VERSION=1.2.0
 export PUBLISH=cross/publish/linux-x64
 export OUT=dist/linux
 ```
@@ -22,7 +22,7 @@ Arch-пакет собирается из опубликованного tar.gz:
 
 ```bash
 cp cross/packaging/arch/PKGBUILD ~/build/brauberg-sc880/
-cp dist/linux/brauberg-sc880-1.1.0-linux-x64.tar.gz ~/build/brauberg-sc880/
+cp dist/linux/brauberg-sc880-1.2.0-linux-x64.tar.gz ~/build/brauberg-sc880/
 cd ~/build/brauberg-sc880 && makepkg -f
 ```
 

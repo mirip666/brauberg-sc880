@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Builds a portable tar.gz from a self-contained linux-x64 publish directory.
-# Usage: VERSION=1.1.0 PUBLISH=/path/to/publish OUT=/path/to/dist ./build-tar.sh
+# Usage: VERSION=1.2.0 PUBLISH=/path/to/publish OUT=/path/to/dist ./build-tar.sh
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
-VERSION="${VERSION:-1.1.0}"
+VERSION="${VERSION:-1.2.0}"
 PUBLISH="${PUBLISH:-$ROOT/cross/Sc880.Desktop/bin/Release/net8.0/linux-x64/publish}"
 OUT="${OUT:-$ROOT/dist/linux}"
 

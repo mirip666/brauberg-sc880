@@ -82,14 +82,28 @@ namespace SC880.Desktop
             return new Size(BaseW, BaseH);
         }
 
+        private Window dialogOwner;
+
+        internal void SetDialogOwner(Window owner)
+        {
+            dialogOwner = owner;
+        }
+
         private Window OwnerWindow
         {
-            get { return TopLevel.GetTopLevel(this) as Window; }
+            get { return dialogOwner ?? (TopLevel.GetTopLevel(this) as Window); }
         }
 
         internal CalcState State
         {
             get { return state; }
+        }
+
+        internal event Action ThreeDRequested;
+
+        internal List<CalcKey> Keys
+        {
+            get { return keys; }
         }
 
         internal List<StatPoint> StatData
@@ -1194,6 +1208,12 @@ namespace SC880.Desktop
             base.OnPointerPressed(e);
             if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
             Point p = e.GetPosition(this);
+            if (Hit(p, ThreeDButtonRect))
+            {
+                if (ThreeDRequested != null) ThreeDRequested();
+                e.Handled = true;
+                return;
+            }
             if (powerOff)
             {
                 if (HitKey(p) == "on") _ = PressKeyAsync("on");
@@ -1215,6 +1235,37 @@ namespace SC880.Desktop
                 InvalidateVisual();
             }
             e.Handled = true;
+        }
+
+        internal async Task PressAtAsync(Point p)
+        {
+            if (powerOff)
+            {
+                if (HitKey(p) == "on") await PressKeyAsync("on");
+                return;
+            }
+            int pad = HitPad(p);
+            if (pad > 0)
+            {
+                PressPad(pad);
+                InvalidateVisual();
+                return;
+            }
+            string id = HitKey(p);
+            if (id != null)
+            {
+                pressedId = id;
+                InvalidateVisual();
+                try
+                {
+                    await PressKeyAsync(id);
+                }
+                finally
+                {
+                    pressedId = null;
+                }
+                InvalidateVisual();
+            }
         }
 
         protected override void OnPointerReleased(PointerReleasedEventArgs e)
@@ -1278,6 +1329,12 @@ namespace SC880.Desktop
             if (e.Key == Key.F1) { await OpenHelpAsync(); e.Handled = true; return; }
             if (e.Key == Key.F2) { await OpenModesAsync(); e.Handled = true; return; }
             if (e.Key == Key.F3) { await OpenSetupAsync(); e.Handled = true; return; }
+            if (e.Key == Key.F4)
+            {
+                if (ThreeDRequested != null) ThreeDRequested();
+                e.Handled = true;
+                return;
+            }
             if (powerOff)
             {
                 if (e.Key == Key.Enter || e.Key == Key.O) powerOff = false;

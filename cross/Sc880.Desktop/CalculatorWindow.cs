@@ -10,6 +10,8 @@ namespace SC880.Desktop
     public sealed class CalculatorWindow : Window
     {
         private readonly CalculatorView view;
+        private ThreeDWindow threeD;
+        private bool exiting;
 
         public CalculatorWindow()
         {
@@ -21,6 +23,7 @@ namespace SC880.Desktop
 
             view = new CalculatorView();
             Content = view;
+            view.ThreeDRequested += OpenThreeD;
 
             try
             {
@@ -46,6 +49,59 @@ namespace SC880.Desktop
             {
                 view.Focus();
             };
+
+            Closed += delegate
+            {
+                exiting = true;
+                if (threeD != null)
+                {
+                    ThreeDWindow open = threeD;
+                    threeD = null;
+                    try
+                    {
+                        open.Close();
+                    }
+                    catch
+                    {
+                    }
+                }
+            };
+        }
+
+        private void OpenThreeD()
+        {
+            if (threeD != null)
+            {
+                threeD.SetActive();
+                return;
+            }
+
+            ThreeDWindow window = new ThreeDWindow(view);
+            threeD = window;
+            window.ExitRequested += delegate
+            {
+                exiting = true;
+                Close();
+            };
+            window.Closed += delegate
+            {
+                if (threeD == window) threeD = null;
+                view.SetDialogOwner(null);
+                if (exiting) return;
+                try
+                {
+                    Show();
+                    Activate();
+                    view.Focus();
+                }
+                catch
+                {
+                }
+            };
+            view.SetDialogOwner(window);
+            Hide();
+            window.Show();
+            window.SetActive();
         }
     }
 }

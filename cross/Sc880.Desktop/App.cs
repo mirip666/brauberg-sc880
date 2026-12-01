@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
 
 namespace SC880.Desktop
@@ -8,6 +9,7 @@ namespace SC880.Desktop
     {
         public override void Initialize()
         {
+            RequestedThemeVariant = ThemeVariant.Light;
             Styles.Add(new FluentTheme());
         }
 
