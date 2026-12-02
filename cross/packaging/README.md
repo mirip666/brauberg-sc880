@@ -60,4 +60,5 @@ VERSION=1.3.0 ARCH=arm64 OUT=dist/macos \
 проекта.
 
 CI-воркфлоу `.github/workflows/macos.yml` собирает обе архитектуры на
-`macos-15` и `macos-15-intel`, запускает тесты и smoke-тест приложения.
+`macos-15-intel` (arm64-раннеры GitHub часто недоступны из-за лимитов),
+проверяет архитектуру через `lipo` и запускает smoke-тест x64-сборки.

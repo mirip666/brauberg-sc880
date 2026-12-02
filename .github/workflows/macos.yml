@@ -11,17 +11,11 @@ env:
 
 jobs:
   macos:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-15
-            rid: osx-arm64
-            arch: arm64
-          - runner: macos-15-intel
-            rid: osx-x64
-            arch: x64
-    runs-on: ${{ matrix.runner }}
+    # GitHub's arm64 macOS runners are frequently capacity-constrained, so both
+    # architectures are cross-published on the Intel image. The arm64 binary is
+    # verified with lipo/file and codesign; x64 is additionally launched and
+    # smoke-tested. DMG and app bundle creation are architecture-independent.
+    runs-on: macos-15-intel
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,29 +28,50 @@ jobs:
       - name: Test
         run: dotnet run --project cross/Sc880.Tests/Sc880.Tests.csproj -c Release
 
-      - name: Publish
-        run: >
-          dotnet publish cross/Sc880.Desktop/Sc880.Desktop.csproj
-          -c Release -r ${{ matrix.rid }} --self-contained true
-          -p:Version=${{ env.APP_VERSION }}
-          -o cross/publish/${{ matrix.rid }}
+      - name: Publish both architectures
+        run: |
+          set -e
+          for rid in osx-arm64 osx-x64; do
+            dotnet publish cross/Sc880.Desktop/Sc880.Desktop.csproj \
+              -c Release -r "$rid" --self-contained true \
+              -p:Version=${{ env.APP_VERSION }} \
+              -o "cross/publish/$rid"
+          done
 
-      - name: Build app bundle
-        run: >
-          VERSION=${{ env.APP_VERSION }} ARCH=${{ matrix.arch }}
-          PUBLISH=cross/publish/${{ matrix.rid }} OUT=dist/macos
-          bash ./cross/packaging/macos/build-app.sh
+      - name: Build app bundles and DMGs
+        run: |
+          set -e
+          for entry in arm64:osx-arm64 x64:osx-x64; do
+            ARCH="${entry%%:*}"
+            RID="${entry##*:}"
+            APP="dist/macos/Brauberg SC-880.app"
 
-      - name: Build DMG
-        run: >
-          VERSION=${{ env.APP_VERSION }} ARCH=${{ matrix.arch }}
-          APP="dist/macos/Brauberg SC-880.app" OUT=dist/macos
-          bash ./cross/packaging/macos/build-dmg.sh
+            VERSION=${{ env.APP_VERSION }} ARCH="$ARCH" \
+              PUBLISH="cross/publish/$RID" OUT=dist/macos \
+              bash ./cross/packaging/macos/build-app.sh
 
-      - name: Smoke test
+            BIN="$APP/Contents/MacOS/BraubergSC880"
+            echo "== $ARCH =="
+            file "$BIN"
+            lipo -archs "$BIN"
+            codesign --verify --deep --strict "$APP"
+            if [ "$ARCH" = "arm64" ]; then
+              lipo -archs "$BIN" | grep -qw arm64
+            else
+              lipo -archs "$BIN" | grep -qw x86_64
+            fi
+
+            VERSION=${{ env.APP_VERSION }} ARCH="$ARCH" \
+              APP="$APP" OUT=dist/macos \
+              bash ./cross/packaging/macos/build-dmg.sh
+          done
+          ls -lh dist/macos
+
+      - name: Smoke test x64
         run: |
           set -e
           APP="dist/macos/Brauberg SC-880.app"
+          lipo -archs "$APP/Contents/MacOS/BraubergSC880" | grep -qw x86_64
           open -n "$APP"
           sleep 8
           if ! pgrep -x BraubergSC880 >/dev/null; then
@@ -80,7 +95,7 @@ jobs:
       - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: brauberg-sc880-macos-${{ matrix.arch }}
+          name: brauberg-sc880-macos
           path: |
             dist/macos/*.dmg
             dist/macos/*.tar.gz
@@ -90,6 +105,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: brauberg-sc880-macos-${{ matrix.arch }}-screens
+          name: brauberg-sc880-macos-screens
           path: ${{ runner.temp }}/macos-*.png
           if-no-files-found: ignore

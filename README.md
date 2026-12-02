@@ -20,12 +20,16 @@
 [![macos](https://github.com/mirip666/brauberg-sc880/actions/workflows/macos.yml/badge.svg)](https://github.com/mirip666/brauberg-sc880/actions/workflows/macos.yml)
 
 <p align="center">
-  <a href="docs/screenshot.png"><img src="docs/screenshot.png" width="200" alt="Плоский вид калькулятора"></a>
-  <a href="docs/screenshot-3d.png"><img src="docs/screenshot-3d.png" width="260" alt="3D-вид в Windows"></a>
-  <a href="docs/screenshot-3d-linux.png"><img src="docs/screenshot-3d-linux.png" width="260" alt="3D-вид в Linux"></a>
-  <a href="docs/screenshot-linux.png"><img src="docs/screenshot-linux.png" width="190" alt="Плоский вид в Linux"></a>
+  <a href="docs/screenshot.png"><img src="docs/screenshot.png" width="190" alt="Плоский вид в Windows"></a>
+  <a href="docs/screenshot-3d.png"><img src="docs/screenshot-3d.png" width="250" alt="3D-вид в Windows"></a>
+  <a href="docs/screenshot-3d-linux.png"><img src="docs/screenshot-3d-linux.png" width="250" alt="3D-вид в Linux"></a>
 </p>
-<p align="center"><em>Плоский интерфейс, 3D-вид в Windows и Linux, и Linux-версия на Avalonia</em></p>
+<p align="center">
+  <a href="docs/screenshot-linux.png"><img src="docs/screenshot-linux.png" width="190" alt="Плоский вид в Linux"></a>
+  <a href="docs/screenshot-macos.png"><img src="docs/screenshot-macos.png" width="195" alt="Плоский вид в macOS"></a>
+  <a href="docs/screenshot-3d-macos.png"><img src="docs/screenshot-3d-macos.png" width="250" alt="3D-вид в macOS"></a>
+</p>
+<p align="center"><em>Плоский интерфейс и 3D-вид в Windows, Linux и macOS</em></p>
 
 > Проект не связан с Brauberg. Название и логотип используются только для описания
 > реплики устройства; права на товарные знаки принадлежат их владельцам.
