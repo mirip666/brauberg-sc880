@@ -1,6 +1,6 @@
 # Maintainer: mirip666 <https://github.com/mirip666>
 pkgname=brauberg-sc880
-pkgver=1.2.0
+pkgver=1.3.0
 pkgrel=1
 pkgdesc="Native reimplementation of the BRAUBERG SC-880 scientific calculator"
 arch=('x86_64')

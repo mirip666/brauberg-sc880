@@ -8,7 +8,7 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>BraubergSC880</AssemblyName>
     <RootNamespace>SC880.Desktop</RootNamespace>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <Product>BRAUBERG SC-880</Product>
     <Description>Native cross-platform BRAUBERG SC-880 scientific calculator</Description>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>

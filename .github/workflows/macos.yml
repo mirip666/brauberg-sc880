@@ -1,0 +1,95 @@
+name: macos
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  DOTNET_VERSION: 8.0.x
+  APP_VERSION: 1.3.0
+
+jobs:
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            rid: osx-arm64
+            arch: arm64
+          - runner: macos-15-intel
+            rid: osx-x64
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Test
+        run: dotnet run --project cross/Sc880.Tests/Sc880.Tests.csproj -c Release
+
+      - name: Publish
+        run: >
+          dotnet publish cross/Sc880.Desktop/Sc880.Desktop.csproj
+          -c Release -r ${{ matrix.rid }} --self-contained true
+          -p:Version=${{ env.APP_VERSION }}
+          -o cross/publish/${{ matrix.rid }}
+
+      - name: Build app bundle
+        run: >
+          VERSION=${{ env.APP_VERSION }} ARCH=${{ matrix.arch }}
+          PUBLISH=cross/publish/${{ matrix.rid }} OUT=dist/macos
+          bash ./cross/packaging/macos/build-app.sh
+
+      - name: Build DMG
+        run: >
+          VERSION=${{ env.APP_VERSION }} ARCH=${{ matrix.arch }}
+          APP="dist/macos/Brauberg SC-880.app" OUT=dist/macos
+          bash ./cross/packaging/macos/build-dmg.sh
+
+      - name: Smoke test
+        run: |
+          set -e
+          APP="dist/macos/Brauberg SC-880.app"
+          open -n "$APP"
+          sleep 8
+          if ! pgrep -x BraubergSC880 >/dev/null; then
+            echo "app exited after launch"
+            log show --last 2m --predicate 'process == "BraubergSC880"' | tail -60 || true
+            exit 1
+          fi
+          screencapture -x "$RUNNER_TEMP/macos-flat.png" || true
+          pkill -x BraubergSC880 2>/dev/null || true
+          sleep 2
+          open -n "$APP" --args --3d
+          sleep 8
+          if ! pgrep -x BraubergSC880 >/dev/null; then
+            echo "app exited after --3d launch"
+            log show --last 2m --predicate 'process == "BraubergSC880"' | tail -60 || true
+            exit 1
+          fi
+          screencapture -x "$RUNNER_TEMP/macos-3d.png" || true
+          pkill -x BraubergSC880 2>/dev/null || true
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: brauberg-sc880-macos-${{ matrix.arch }}
+          path: |
+            dist/macos/*.dmg
+            dist/macos/*.tar.gz
+          if-no-files-found: error
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: brauberg-sc880-macos-${{ matrix.arch }}-screens
+          path: ${{ runner.temp }}/macos-*.png
+          if-no-files-found: ignore

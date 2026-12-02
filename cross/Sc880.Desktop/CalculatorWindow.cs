@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Platform;
+using Avalonia.Threading;
 
 namespace SC880.Desktop
 {
@@ -12,9 +13,16 @@ namespace SC880.Desktop
         private readonly CalculatorView view;
         private ThreeDWindow threeD;
         private bool exiting;
+        private bool startIn3D;
 
         public CalculatorWindow()
+            : this(false)
         {
+        }
+
+        public CalculatorWindow(bool startIn3D)
+        {
+            this.startIn3D = startIn3D;
             Title = "BRAUBERG SC-880";
             CanResize = false;
             SizeToContent = SizeToContent.WidthAndHeight;
@@ -47,6 +55,12 @@ namespace SC880.Desktop
 
             Opened += delegate
             {
+                if (startIn3D)
+                {
+                    startIn3D = false;
+                    Dispatcher.UIThread.Post(delegate { OpenThreeD(); }, DispatcherPriority.Background);
+                    return;
+                }
                 view.Focus();
             };
 

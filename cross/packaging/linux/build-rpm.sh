@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Builds an RPM package from a self-contained linux-x64 publish directory.
 # Requires rpmbuild (Fedora/RHEL: rpm-build; Debian/Ubuntu: rpm).
-# Usage: VERSION=1.2.0 PUBLISH=/path/to/publish OUT=/path/to/dist ./build-rpm.sh
+# Usage: VERSION=1.3.0 PUBLISH=/path/to/publish OUT=/path/to/dist ./build-rpm.sh
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
-VERSION="${VERSION:-1.2.0}"
+VERSION="${VERSION:-1.3.0}"
 PUBLISH="${PUBLISH:-$ROOT/cross/Sc880.Desktop/bin/Release/net8.0/linux-x64/publish}"
 OUT="${OUT:-$ROOT/dist/linux}"
 

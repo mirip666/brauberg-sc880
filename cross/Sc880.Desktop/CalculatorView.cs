@@ -1320,7 +1320,9 @@ namespace SC880.Desktop
         internal async Task ProcessKeyAsync(KeyEventArgs e)
         {
             bool shiftDown = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
-            if (e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.Key == Key.C)
+            bool commandDown = e.KeyModifiers.HasFlag(KeyModifiers.Control) ||
+                (OperatingSystem.IsMacOS() && e.KeyModifiers.HasFlag(KeyModifiers.Meta));
+            if (commandDown && e.Key == Key.C)
             {
                 CopyDisplay();
                 e.Handled = true;
