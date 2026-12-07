@@ -19,12 +19,12 @@ permissions:
 
 jobs:
   smoke:
-    # Verifies the published arm64 DMG on a real Apple Silicon runner.
-    # Dispatch manually: GitHub arm64 runners are capacity-limited and may
-    # stay queued; retry later or switch the runner input to macos-26.
+    # Verifies the published arm64 DMG and tar.gz on a real Apple Silicon
+    # runner. Dispatch manually: GitHub arm64 runners are capacity-limited
+    # and may stay queued; retry later or switch the runner input to macos-26.
     runs-on: ${{ inputs.runner }}
     steps:
-      - name: Download arm64 DMG
+      - name: Download arm64 packages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -32,21 +32,40 @@ jobs:
           gh release download "${{ inputs.tag }}" \
             --repo "${{ github.repository }}" \
             --pattern "brauberg-sc880-*-macos-arm64.dmg" \
+            --pattern "brauberg-sc880-*-macos-arm64.tar.gz" \
             --dir "$RUNNER_TEMP/release"
           ls -lh "$RUNNER_TEMP/release"
 
-      - name: Check architecture and signature
+      - name: Check architecture, version and signature
         run: |
           set -e
+          TAG="${{ inputs.tag }}"
           DMG=$(ls "$RUNNER_TEMP"/release/*.dmg)
+          TAR=$(ls "$RUNNER_TEMP"/release/*.tar.gz)
+
           hdiutil attach "$DMG" -mountpoint "$RUNNER_TEMP/mnt" -nobrowse -quiet
           cp -R "$RUNNER_TEMP/mnt/Brauberg SC-880.app" "$RUNNER_TEMP/"
           hdiutil detach "$RUNNER_TEMP/mnt" -quiet
           APP="$RUNNER_TEMP/Brauberg SC-880.app"
-          file "$APP/Contents/MacOS/BraubergSC880"
-          lipo -archs "$APP/Contents/MacOS/BraubergSC880"
-          lipo -archs "$APP/Contents/MacOS/BraubergSC880" | grep -qw arm64
+
+          mkdir -p "$RUNNER_TEMP/tar"
+          tar -xzf "$TAR" -C "$RUNNER_TEMP/tar"
+          TAR_APP="$RUNNER_TEMP/tar/Brauberg SC-880.app"
+
+          BIN="$APP/Contents/MacOS/BraubergSC880"
+          TAR_BIN="$TAR_APP/Contents/MacOS/BraubergSC880"
+          file "$BIN"
+          lipo -archs "$BIN"
+          lipo -archs "$BIN" | grep -qw arm64
+          lipo -archs "$TAR_BIN" | grep -qw arm64
+
+          PLIST_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist")
+          echo "plist version: $PLIST_VERSION, tag: $TAG"
+          test "$PLIST_VERSION" = "${TAG#v}"
+
           codesign --verify --deep --strict "$APP"
+          codesign --verify --deep --strict "$TAR_APP"
+          test "$(shasum -a 256 "$BIN" | cut -d' ' -f1)" = "$(shasum -a 256 "$TAR_BIN" | cut -d' ' -f1)"
           xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true
 
       - name: Smoke test flat and 3D
